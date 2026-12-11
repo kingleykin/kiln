@@ -1,0 +1,14 @@
+{
+  "name": "Kiln",
+  "identifier": "io.github.kingleykin.kiln",
+  "subtitle": "Ứng dụng iOS cá nhân của Kin",
+  "description": "Kho ứng dụng cá nhân. Mỗi bản phát hành được build tự động trên GitHub Actions rồi đưa lên đây để cài và cập nhật qua SideStore.",
+  "iconURL": "https://kingleykin.github.io/kiln/icons/kiln.png",
+  "headerURL": "https://kingleykin.github.io/kiln/icons/kiln-header.png",
+  "website": "https://kingleykin.github.io/kiln/",
+  "tintColor": "#C2552B",
+  "sourceURL": "https://kingleykin.github.io/kiln/source.json",
+  "featuredApps": [],
+  "apps": [],
+  "news": []
+}

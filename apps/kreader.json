@@ -1,0 +1,17 @@
+{
+  "id": "kreader",
+  "order": 10,
+  "name": "KReader",
+  "bundleIdentifier": "com.kin.kreader",
+  "developerName": "Kin",
+  "subtitle": "Đọc và nghe truyện offline",
+  "localizedDescription": "Đọc truyện offline sau khi tải hoặc import, nghe truyện bằng giọng đọc sinh ngay trên máy, điều khiển phát từ màn hình khóa.",
+  "iconURL": "icons/kreader.png",
+  "tintColor": "#007AFF",
+  "category": "entertainment",
+  "appPermissions": {
+    "entitlements": [],
+    "privacy": {}
+  },
+  "versions": []
+}

@@ -1,0 +1,319 @@
+# Reusable workflow: build an unsigned IPA and publish it to the Kiln source.
+#
+# An app repository calls it like this:
+#
+#   jobs:
+#     release:
+#       uses: kingleykin/kiln/.github/workflows/build-ios.yml@main
+#       with:
+#         app-id: kreader
+#         app-name: KReader
+#         framework: flutter
+#         working-directory: flutter_app
+#       secrets: inherit
+#
+# Secrets read from the caller (secrets: inherit):
+#   KILN_TOKEN          required to publish. Fine-grained token with
+#                       "Contents: Read and write" on the kiln repository only.
+#   TELEGRAM_BOT_TOKEN  optional, with TELEGRAM_CHAT_ID: send a message when done.
+#   TELEGRAM_CHAT_ID    optional.
+#
+# SideStore signs the app on the phone, so nothing is signed here.
+name: Build iOS for Kiln
+
+on:
+  workflow_call:
+    inputs:
+      app-id:
+        description: File name in kiln/apps without .json, also the release tag prefix.
+        type: string
+        required: true
+      app-name:
+        description: Name of the IPA file, for example KReader gives KReader.ipa.
+        type: string
+        required: true
+      framework:
+        description: flutter or swift.
+        type: string
+        default: flutter
+      working-directory:
+        description: Folder with pubspec.yaml (Flutter) or the Xcode project (Swift).
+        type: string
+        default: .
+      flutter-build-args:
+        description: Extra arguments for flutter build ios, for example --dart-define=KEY=value.
+        type: string
+        default: ""
+      xcode-project:
+        description: Swift only. Path to .xcodeproj or .xcworkspace, relative to working-directory.
+        type: string
+        default: ""
+      xcode-scheme:
+        description: Swift only. Scheme to build.
+        type: string
+        default: ""
+      run-tests:
+        type: boolean
+        default: true
+      publish:
+        description: false builds and uploads the IPA as a workflow artifact only.
+        type: boolean
+        default: true
+      release-notes:
+        description: Changelog. Empty means the tag message, then the commits since the previous tag.
+        type: string
+        default: ""
+      kiln-repository:
+        type: string
+        default: kingleykin/kiln
+      runs-on:
+        description: Runner for the build job. Use a self-hosted macOS label to save minutes.
+        type: string
+        default: macos-latest
+    secrets:
+      KILN_TOKEN:
+        required: false
+      TELEGRAM_BOT_TOKEN:
+        required: false
+      TELEGRAM_CHAT_ID:
+        required: false
+    outputs:
+      version:
+        value: ${{ jobs.build.outputs.version }}
+      download-url:
+        value: ${{ jobs.publish.outputs.download-url }}
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ${{ inputs.runs-on }}
+    timeout-minutes: 45
+    outputs:
+      version: ${{ steps.inspect.outputs.version }}
+      build: ${{ steps.inspect.outputs.build }}
+      size: ${{ steps.inspect.outputs.size }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Check out the app
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check out Kiln scripts
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ inputs.kiln-repository }}
+          path: .kiln
+          sparse-checkout: scripts
+
+      - name: Set up Flutter
+        if: inputs.framework == 'flutter'
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version-file: ${{ inputs.working-directory }}/pubspec.yaml
+          cache: true
+
+      - name: Flutter quality gate
+        if: inputs.framework == 'flutter'
+        working-directory: ${{ inputs.working-directory }}
+        run: |
+          flutter pub get
+          if [ -f l10n.yaml ]; then flutter gen-l10n; fi
+          flutter analyze
+          if [ "${{ inputs.run-tests }}" = "true" ] && [ -d test ]; then flutter test; fi
+
+      - name: Build Flutter app without signing
+        if: inputs.framework == 'flutter'
+        working-directory: ${{ inputs.working-directory }}
+        env:
+          EXTRA_ARGS: ${{ inputs.flutter-build-args }}
+        run: |
+          # shellcheck disable=SC2086
+          flutter build ios --release --no-codesign $EXTRA_ARGS
+          echo "APP_PATH=$PWD/build/ios/iphoneos/Runner.app" >> "$GITHUB_ENV"
+
+      - name: Build and test Swift app without signing
+        if: inputs.framework == 'swift'
+        working-directory: ${{ inputs.working-directory }}
+        env:
+          PROJECT: ${{ inputs.xcode-project }}
+          SCHEME: ${{ inputs.xcode-scheme }}
+        run: |
+          if [ -z "$PROJECT" ] || [ -z "$SCHEME" ]; then
+            echo "::error::xcode-project and xcode-scheme are required for swift"; exit 1
+          fi
+          case "$PROJECT" in
+            *.xcworkspace) SRC=(-workspace "$PROJECT") ;;
+            *) SRC=(-project "$PROJECT") ;;
+          esac
+          if [ "${{ inputs.run-tests }}" = "true" ]; then
+            DEST=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; d=json.load(sys.stdin)["devices"]; print(next(x["udid"] for k,v in d.items() if "iOS" in k for x in v if x["name"].startswith("iPhone")))')
+            xcodebuild "${SRC[@]}" -scheme "$SCHEME" -destination "id=$DEST" test CODE_SIGNING_ALLOWED=NO
+          fi
+          xcodebuild "${SRC[@]}" -scheme "$SCHEME" -configuration Release -sdk iphoneos \
+            -derivedDataPath build/kiln CODE_SIGNING_ALLOWED=NO build
+          APP=$(find build/kiln/Build/Products/Release-iphoneos -maxdepth 1 -name '*.app' | head -1)
+          [ -n "$APP" ] || { echo "::error::No .app produced"; exit 1; }
+          echo "APP_PATH=$PWD/$APP" >> "$GITHUB_ENV"
+
+      - name: Package IPA
+        run: |
+          OUT="$RUNNER_TEMP/kiln"
+          rm -rf "$OUT" && mkdir -p "$OUT/Payload"
+          cp -R "$APP_PATH" "$OUT/Payload/"
+          (cd "$OUT" && zip -qry "${{ inputs.app-name }}.ipa" Payload && rm -rf Payload)
+          echo "IPA=$OUT/${{ inputs.app-name }}.ipa" >> "$GITHUB_ENV"
+
+      - name: Inspect IPA
+        id: inspect
+        run: |
+          python3 .kiln/scripts/kiln.py inspect "$IPA" > "$RUNNER_TEMP/kiln/meta.json"
+          cat "$RUNNER_TEMP/kiln/meta.json"
+          read -r VERSION BUILD SIZE < <(python3 -c 'import json,sys; m=json.load(open(sys.argv[1])); print(m["version"], m["buildVersion"], m["size"])' "$RUNNER_TEMP/kiln/meta.json")
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "build=$BUILD" >> "$GITHUB_OUTPUT"
+          echo "size=$SIZE" >> "$GITHUB_OUTPUT"
+          if [ "$GITHUB_REF_TYPE" = "tag" ] && [ "$GITHUB_REF_NAME" != "v$VERSION" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match app version $VERSION. Tag v$VERSION instead."
+            exit 1
+          fi
+
+      - name: Write release notes
+        env:
+          NOTES: ${{ inputs.release-notes }}
+        run: |
+          FILE="$RUNNER_TEMP/kiln/notes.md"
+          if [ -n "$NOTES" ]; then
+            printf '%s\n' "$NOTES" > "$FILE"
+          elif [ "$GITHUB_REF_TYPE" = "tag" ] && [ "$(git cat-file -t "$GITHUB_REF_NAME")" = "tag" ]; then
+            git tag -l --format='%(contents:body)' "$GITHUB_REF_NAME" > "$FILE"
+            [ -s "$FILE" ] || git tag -l --format='%(contents:subject)' "$GITHUB_REF_NAME" > "$FILE"
+          fi
+          if [ ! -s "$FILE" ]; then
+            PREV=$(git describe --tags --abbrev=0 HEAD^ 2>/dev/null || true)
+            RANGE=${PREV:+$PREV..HEAD}
+            git log --no-merges --format='- %s' ${RANGE:--20} > "$FILE"
+          fi
+          cat "$FILE"
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: kiln-${{ inputs.app-id }}
+          path: |
+            ${{ runner.temp }}/kiln/${{ inputs.app-name }}.ipa
+            ${{ runner.temp }}/kiln/meta.json
+            ${{ runner.temp }}/kiln/notes.md
+          retention-days: 14
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    if: inputs.publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # One catalog writer at a time per app repository. Writers from different
+    # repositories are made safe by the fetch, rebuild and push retry below.
+    concurrency:
+      group: kiln-publish-${{ inputs.kiln-repository }}
+      cancel-in-progress: false
+    outputs:
+      download-url: ${{ steps.release.outputs.url }}
+    defaults:
+      run:
+        shell: bash
+    env:
+      KILN_REPO: ${{ inputs.kiln-repository }}
+      APP_ID: ${{ inputs.app-id }}
+      APP_NAME: ${{ inputs.app-name }}
+      VERSION: ${{ needs.build.outputs.version }}
+      # Secrets cannot appear in `if:`, so they go through job env.
+      TG_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TG_CHAT: ${{ secrets.TELEGRAM_CHAT_ID }}
+    steps:
+      - name: Require KILN_TOKEN
+        env:
+          TOKEN: ${{ secrets.KILN_TOKEN }}
+        run: |
+          if [ -z "$TOKEN" ]; then
+            echo "::error::Add a KILN_TOKEN secret to this repository (see the kiln README), or call with publish: false."
+            exit 1
+          fi
+
+      - name: Check out Kiln
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ inputs.kiln-repository }}
+          token: ${{ secrets.KILN_TOKEN }}
+          path: kiln
+          fetch-depth: 0
+
+      - name: Download IPA artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: kiln-${{ inputs.app-id }}
+          path: dist
+
+      - name: Create GitHub release
+        id: release
+        env:
+          GH_TOKEN: ${{ secrets.KILN_TOKEN }}
+        run: |
+          TAG=$(python3 kiln/scripts/kiln.py tag --app "$APP_ID" --version "$VERSION")
+          if gh release view "$TAG" --repo "$KILN_REPO" >/dev/null 2>&1; then
+            echo "::error::Release $TAG already exists in $KILN_REPO. Bump the version before releasing again."
+            exit 1
+          fi
+          gh release create "$TAG" "dist/$APP_NAME.ipa" --repo "$KILN_REPO" \
+            --title "$APP_NAME $VERSION" --notes-file dist/notes.md
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "url=https://github.com/$KILN_REPO/releases/download/$TAG/$APP_NAME.ipa" >> "$GITHUB_OUTPUT"
+
+      - name: Update the source
+        id: catalog
+        working-directory: kiln
+        env:
+          URL: ${{ steps.release.outputs.url }}
+        run: |
+          git config user.name "kiln-bot"
+          git config user.email "kiln-bot@users.noreply.github.com"
+          for attempt in 1 2 3 4 5; do
+            git fetch -q origin main && git reset -q --hard origin/main
+            python3 scripts/kiln.py add-version --app "$APP_ID" --ipa "../dist/$APP_NAME.ipa" \
+              --download-url "$URL" --notes-file ../dist/notes.md
+            python3 scripts/kiln.py generate
+            python3 scripts/kiln.py validate
+            git add apps public/source.json
+            git commit -q -m "release: $APP_ID $VERSION"
+            if git push -q origin HEAD:main; then echo "Pushed on attempt $attempt"; exit 0; fi
+            sleep $((attempt * 5))
+          done
+          echo "::error::Could not push the source after 5 attempts"
+          exit 1
+
+      - name: Remove the release if the source was not updated
+        if: failure() && steps.release.outputs.tag != '' && steps.catalog.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ secrets.KILN_TOKEN }}
+        run: gh release delete "${{ steps.release.outputs.tag }}" --repo "$KILN_REPO" --yes --cleanup-tag
+
+      - name: Notify Telegram
+        if: always() && env.TG_TOKEN != '' && env.TG_CHAT != ''
+        env:
+          STATUS: ${{ job.status }}
+          SIZE: ${{ needs.build.outputs.size }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ "$STATUS" = "success" ]; then
+            MB=$(awk -v s="$SIZE" 'BEGIN { printf "%.1f", s / 1000000 }')
+            TEXT=$(printf '%s %s đã lên Kiln (%s MB).\nMở SideStore để cập nhật.\n\n%s' "$APP_NAME" "$VERSION" "$MB" "$(head -c 1500 dist/notes.md)")
+          else
+            TEXT=$(printf '%s %s phát hành lỗi.\n%s' "$APP_NAME" "$VERSION" "$RUN_URL")
+          fi
+          curl -sS -o /dev/null "https://api.telegram.org/bot$TG_TOKEN/sendMessage" \
+            --data-urlencode "chat_id=$TG_CHAT" --data-urlencode "text=$TEXT"

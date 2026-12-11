@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kiln</title>
+<link rel="icon" href="icons/kiln.png">
+<link rel="apple-touch-icon" href="icons/kiln.png">
+<style>
+  :root {
+    --bg: #FBF6EF; --card: #FFFFFF; --ink: #2A1A14; --muted: #7A6A60;
+    --line: #EADFD2; --accent: #C2552B; --accent-ink: #FFFFFF;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #1C1310; --card: #271B16; --ink: #F3E4CF; --muted: #B7A595;
+            --line: #3A2A22; --accent: #E2733F; --accent-ink: #1C1310; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 640px; margin: 0 auto; padding: 40px 20px 64px; }
+  header { display: flex; gap: 16px; align-items: center; }
+  header img { width: 72px; height: 72px; border-radius: 18px; }
+  h1 { margin: 0; font-size: 28px; }
+  .sub { margin: 2px 0 0; color: var(--muted); }
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; margin: 28px 0 8px; }
+  .btn { appearance: none; border: 1px solid var(--accent); background: var(--accent);
+         color: var(--accent-ink); padding: 10px 16px; border-radius: 10px; font: inherit;
+         font-weight: 600; text-decoration: none; cursor: pointer; }
+  .btn.ghost { background: transparent; color: var(--accent); }
+  .url { font: 13px ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--muted);
+         word-break: break-all; margin: 0 0 28px; }
+  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted);
+       margin: 32px 0 10px; }
+  .app { display: flex; gap: 14px; align-items: center; background: var(--card);
+         border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin-bottom: 10px; }
+  .app img { width: 56px; height: 56px; border-radius: 13px; flex: none; }
+  .app .meta { flex: 1; min-width: 0; }
+  .app b { display: block; }
+  .app small { color: var(--muted); }
+  .app a { color: var(--accent); font-weight: 600; text-decoration: none; white-space: nowrap; }
+  details { margin-top: 6px; color: var(--muted); font-size: 14px; }
+  details pre { white-space: pre-wrap; font: inherit; margin: 6px 0 0; }
+  ol { padding-left: 20px; color: var(--muted); }
+  .note { font-size: 14px; color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <img src="icons/kiln.png" alt="">
+    <div>
+      <h1>Kiln</h1>
+      <p class="sub" id="subtitle">Ứng dụng iOS cá nhân</p>
+    </div>
+  </header>
+
+  <div class="actions">
+    <a class="btn" id="add" href="#">Thêm vào SideStore</a>
+    <button class="btn ghost" id="copy" type="button">Chép địa chỉ source</button>
+  </div>
+  <p class="url" id="url"></p>
+
+  <h2>Ứng dụng</h2>
+  <div id="apps"><p class="note">Đang tải danh sách…</p></div>
+
+  <h2>Cài lần đầu</h2>
+  <ol>
+    <li>Mở SideStore, vào tab Sources, bấm dấu cộng.</li>
+    <li>Dán địa chỉ source ở trên rồi xác nhận.</li>
+    <li>Vào Browse, chọn ứng dụng và bấm Get.</li>
+    <li>Khi có bản mới, vào My Apps và bấm Update.</li>
+  </ol>
+  <p class="note">Ứng dụng ký bằng Apple ID miễn phí sẽ hết hạn sau 7 ngày. Mở SideStore để gia hạn trước khi hết hạn.</p>
+</main>
+<script>
+  const sourceURL = new URL("source.json", location.href).href;
+  document.getElementById("url").textContent = sourceURL;
+  document.getElementById("add").href = "sidestore://source?url=" + encodeURIComponent(sourceURL);
+  document.getElementById("copy").addEventListener("click", async (event) => {
+    try {
+      await navigator.clipboard.writeText(sourceURL);
+      event.target.textContent = "Đã chép";
+    } catch {
+      event.target.textContent = "Hãy chép địa chỉ bên dưới";
+    }
+  });
+
+  const mb = (bytes) => (bytes / 1e6).toFixed(1).replace(".", ",") + " MB";
+  const el = (tag, text) => { const node = document.createElement(tag); if (text) node.textContent = text; return node; };
+
+  fetch("source.json", { cache: "no-store" })
+    .then((response) => response.json())
+    .then((source) => {
+      if (source.subtitle) document.getElementById("subtitle").textContent = source.subtitle;
+      const list = document.getElementById("apps");
+      list.replaceChildren();
+      if (!source.apps.length) list.append(el("p", "Chưa có ứng dụng nào."));
+      for (const app of source.apps) {
+        const latest = app.versions[0];
+        const row = el("div"); row.className = "app";
+        const icon = el("img"); icon.src = app.iconURL; icon.alt = "";
+        const meta = el("div"); meta.className = "meta";
+        meta.append(el("b", app.name),
+                    el("small", `${latest.version} (${latest.buildVersion}) · ${mb(latest.size)} · ${latest.date}`));
+        const notes = el("details");
+        notes.append(el("summary", "Có gì mới"), el("pre", latest.localizedDescription));
+        meta.append(notes);
+        const link = el("a", "IPA"); link.href = latest.downloadURL;
+        row.append(icon, meta, link);
+        list.append(row);
+      }
+    })
+    .catch(() => {
+      document.getElementById("apps").replaceChildren(el("p", "Không tải được source.json."));
+    });
+</script>
+</body>
+</html>

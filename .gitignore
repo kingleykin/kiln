@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+*.ipa
+.DS_Store
+dist/
