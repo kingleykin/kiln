@@ -90,8 +90,8 @@ class InspectTests(KilnTestCase):
 
 class AddVersionTests(KilnTestCase):
     def test_newest_version_goes_first(self):
-        self.add("1.0.0", "1", "2026-12-01")
-        self.add("1.0.1", "2", "2026-12-12")
+        self.add("1.0.0", "1", "2026-11-01")
+        self.add("1.0.1", "2", "2026-11-12")
         versions = kiln.load_json(kiln.APPS_DIR / "demo.json")["versions"]
         self.assertEqual([v["version"] for v in versions], ["1.0.1", "1.0.0"])
         self.assertEqual(versions[0]["minOSVersion"], "15.0")
@@ -115,6 +115,21 @@ class AddVersionTests(KilnTestCase):
         ipa = make_ipa(self.root / "h.ipa")
         with self.assertRaisesRegex(kiln.KilnError, "https"):
             kiln.add_version("demo", ipa, "http://x/y.ipa", "", "2026-12-01")
+
+    def test_default_date_is_utc_timestamp_not_in_future(self):
+        import datetime as dt
+        entry = self.add("1.0.0", "1", None)
+        self.assertRegex(entry["date"], r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$")
+        self.assertLessEqual(kiln.parse_date(entry["date"]), dt.datetime.now(dt.timezone.utc))
+
+    def test_future_date_is_refused(self):
+        # A future date makes SideStore show a countdown instead of Get.
+        with self.assertRaisesRegex(kiln.KilnError, "countdown"):
+            self.add("1.0.0", "1", "2999-01-01T00:00:00Z")
+
+    def test_bad_date_is_refused(self):
+        with self.assertRaisesRegex(kiln.KilnError, "must be"):
+            self.add("1.0.0", "1", "12/12/2026")
 
     def test_permissions_follow_latest_ipa(self):
         self.add("1.0.0", "1", "2026-12-01")
@@ -157,6 +172,13 @@ class GenerateValidateTests(KilnTestCase):
         problems = "\n".join(kiln.validate_source(source))
         self.assertIn("newest first", problems)
         self.assertIn("size must be", problems)
+
+    def test_order_compares_real_times_across_formats(self):
+        # 2026-11-12 is midnight UTC, earlier than 07:00 UTC the same day.
+        self.add("1.0.0", "1", "2026-11-12")
+        self.add("1.0.1", "2", "2026-11-12T07:00:00+07:00")  # 00:00 UTC, same instant
+        self.add("1.0.2", "3", "2026-11-12T07:00:00Z")
+        self.assertEqual(kiln.validate_source(kiln.build_source()), [])
 
     def test_output_is_strict_json(self):
         self.add("1.0.0", "1", "2026-12-01")

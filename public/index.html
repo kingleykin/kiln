@@ -102,7 +102,7 @@
         const icon = el("img"); icon.src = app.iconURL; icon.alt = "";
         const meta = el("div"); meta.className = "meta";
         meta.append(el("b", app.name),
-                    el("small", `${latest.version} (${latest.buildVersion}) · ${mb(latest.size)} · ${latest.date}`));
+                    el("small", `${latest.version} (${latest.buildVersion}) · ${mb(latest.size)} · ${latest.date.slice(0, 10)}`));
         const notes = el("details");
         notes.append(el("summary", "Có gì mới"), el("pre", latest.localizedDescription));
         meta.append(notes);

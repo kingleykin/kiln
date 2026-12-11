@@ -43,7 +43,7 @@ IGNORED_ENTITLEMENTS = {
 }
 APP_PLIST_RE = re.compile(r"^Payload/[^/]+\.app/Info\.plist$")
 SEMVER_RE = re.compile(r"^\d+\.\d+\.\d+$")
-DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2})?(Z|[+-]\d{2}:\d{2}))?$")
 HEX_RE = re.compile(r"^#?[0-9A-Fa-f]{6}$")
 
 
@@ -75,6 +75,26 @@ def absolute_url(base_url: str, value: str) -> str:
     if value.startswith(("https://", "http://")):
         return value
     return base_url.rstrip("/") + "/" + value.lstrip("/")
+
+
+def utc_now() -> str:
+    return dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def parse_date(value: str) -> dt.datetime:
+    """Read a version date. A bare date counts as midnight UTC, like SideStore does.
+
+    SideStore shows a countdown instead of the Get button while a version's
+    date is in the future, so a bare local date ("today" in Vietnam, UTC+7)
+    can hide a new release for up to 7 hours. Kiln therefore writes full UTC
+    timestamps.
+    """
+    if not DATE_RE.match(value or ""):
+        raise ValueError(value)
+    parsed = dt.datetime.fromisoformat(value.replace("Z", "+00:00"))
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=dt.timezone.utc)
+    return parsed
 
 
 def sha256_of(path: Path) -> str:
@@ -187,11 +207,20 @@ def add_version(app_id: str, ipa_path: Path, download_url: str, notes: str,
             )
     if not download_url.startswith("https://"):
         raise KilnError("downloadURL must use https")
+    date = date or utc_now()
+    try:
+        when = parse_date(date)
+    except ValueError as exc:
+        raise KilnError(f"Date {date!r} must be YYYY-MM-DDTHH:MM:SSZ") from exc
+    if when > dt.datetime.now(dt.timezone.utc) + dt.timedelta(minutes=5):
+        raise KilnError(
+            f"Date {date} is in the future: SideStore would show a countdown instead of Get"
+        )
 
     entry = {
         "version": meta["version"],
         "buildVersion": meta["buildVersion"],
-        "date": date or dt.date.today().isoformat(),
+        "date": date,
         "localizedDescription": notes.strip() or f"{app['name']} {meta['version']}",
         "downloadURL": download_url,
         "size": meta["size"],
@@ -301,13 +330,17 @@ def validate_source(source: dict) -> list[str]:
                 need(key in ver, f"{where}: missing {key}")
             need(isinstance(ver.get("size"), int) and ver.get("size", 0) > 0,
                  f"{where}: size must be a positive number of bytes")
-            need(bool(DATE_RE.match(str(ver.get("date", "")))), f"{where}: date must be YYYY-MM-DD")
+            need(bool(DATE_RE.match(str(ver.get("date", "")))),
+                 f"{where}: date must be ISO 8601, for example 2026-12-11T17:21:10Z")
             need(str(ver.get("downloadURL", "")).startswith("https://"),
                  f"{where}: downloadURL must be https")
             pair = (ver.get("version"), ver.get("buildVersion"))
             need(pair not in pairs, f"{where}: version {pair} listed twice")
             pairs.add(pair)
-        dates = [v.get("date", "") for v in versions]
+        try:
+            dates = [parse_date(str(v.get("date", ""))) for v in versions]
+        except ValueError:
+            dates = []
         need(dates == sorted(dates, reverse=True), f"{label}: versions must be newest first")
     return problems
 
@@ -369,7 +402,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--download-url", required=True)
     p.add_argument("--notes", default="")
     p.add_argument("--notes-file")
-    p.add_argument("--date", help="YYYY-MM-DD, default today")
+    p.add_argument("--date", help="UTC time YYYY-MM-DDTHH:MM:SSZ, default now")
     p.set_defaults(func=cmd_add_version)
 
     p = sub.add_parser("generate", help="write public/source.json")
