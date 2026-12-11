@@ -11,7 +11,22 @@
   "category": "entertainment",
   "appPermissions": {
     "entitlements": [],
-    "privacy": {}
+    "privacy": {
+      "NSFaceIDUsageDescription": "KReader sử dụng Face ID / Touch ID để bảo vệ thư viện truyện của bạn.",
+      "NSSpeechRecognitionUsageDescription": "Ứng dụng sử dụng tính năng chuyển văn bản thành giọng nói để tạo audio cho truyện",
+      "NSUserTrackingUsageDescription": "This identifier will be used to deliver personalized ads to you."
+    }
   },
-  "versions": []
+  "versions": [
+    {
+      "version": "1.0.1",
+      "buildVersion": "2",
+      "date": "2026-12-12",
+      "localizedDescription": "Bản đầu tiên phát hành qua Kiln.",
+      "downloadURL": "https://github.com/kingleykin/kiln/releases/download/kreader-v1.0.1/KReader.ipa",
+      "size": 14502022,
+      "sha256": "aa63a016b8f38425d80e68bad984a94f5e7c6452677c76e7f3e3560cf90cde8c",
+      "minOSVersion": "15.0"
+    }
+  ]
 }
