@@ -31,6 +31,16 @@
       },
       "versions": [
         {
+          "version": "1.0.4",
+          "buildVersion": "5",
+          "date": "2026-12-12T04:01:19Z",
+          "localizedDescription": "- chore(release): bump KReader to 1.0.4+5\n- fix(admin): escape story data in admin pages and inline handlers\n- fix(server): grant admin only from app_metadata, never user_metadata\n- fix(server): trust the Vercel proxy so rate limits are per client\n- fix(import): reject story ids that are not a single folder name",
+          "downloadURL": "https://github.com/kingleykin/kiln/releases/download/kreader-v1.0.4/KReader.ipa",
+          "size": 14574021,
+          "sha256": "813164cd79b706f57c66bdd05e322785c508efcdd4c94e618d5301674505a5ac",
+          "minOSVersion": "15.0"
+        },
+        {
           "version": "1.0.2",
           "buildVersion": "3",
           "date": "2026-12-12T02:23:05Z",
