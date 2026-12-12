@@ -188,6 +188,11 @@ jobs:
           NOTES: ${{ inputs.release-notes }}
         run: |
           FILE="$RUNNER_TEMP/kiln/notes.md"
+          if [ "$GITHUB_REF_TYPE" = "tag" ]; then
+            # actions/checkout stores the pushed tag as a lightweight tag, which
+            # drops its message. Fetch the real (annotated) tag object.
+            git fetch --force --quiet origin "+refs/tags/$GITHUB_REF_NAME:refs/tags/$GITHUB_REF_NAME"
+          fi
           if [ -n "$NOTES" ]; then
             printf '%s\n' "$NOTES" > "$FILE"
           elif [ "$GITHUB_REF_TYPE" = "tag" ] && [ "$(git cat-file -t "$GITHUB_REF_NAME")" = "tag" ]; then
@@ -197,7 +202,7 @@ jobs:
           if [ ! -s "$FILE" ]; then
             PREV=$(git describe --tags --abbrev=0 HEAD^ 2>/dev/null || true)
             RANGE=${PREV:+$PREV..HEAD}
-            git log --no-merges --format='- %s' ${RANGE:--20} > "$FILE"
+            git log --no-merges --format='- %s' ${RANGE:--10} > "$FILE"
           fi
           cat "$FILE"
 
