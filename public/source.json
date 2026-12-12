@@ -31,6 +31,16 @@
       },
       "versions": [
         {
+          "version": "1.0.2",
+          "buildVersion": "3",
+          "date": "2026-12-12T02:23:05Z",
+          "localizedDescription": "- chore(release): bump KReader to 1.0.2+3\n- fix(app-lock): store a salted PIN verifier in the Keychain and relock on resume\n- fix(push): store FCM device tokens via /api/v1/sync/device-token\n- chore(ci): build and publish iOS releases to Kiln for SideStore\n- fix(web-import): stop accepting invalid TLS certificates in the WebView\n- docs: record quality-gate progress and new findings in refactor plan\n- test(server): run Jest without a .env and never against a real Supabase\n- chore(flutter): run dart format on files that were never formatted\n- chore(flutter): clear all analyzer warnings and infos\n- test(flutter): make the 3 failing tests pass for the right reasons\n- docs: document develop/main branch workflow\n- fix(l10n): translate premium status labels to Vietnamese\n- refactor(flutter): migrate to material_ui and cupertino_ui packages\n- chore(flutter): upgrade to Flutter 3.50.3 and pin it\n- docs: detail plan step 1A and record merged fixes\n- fix(premium): stop client writes and let the server decide shared premium\n- fix(db): make user_subscriptions read-only for clients\n- fix(payment): reject webhooks when WEBHOOK_SECRET is missing\n- fix(premium): make isPremiumUser a dev-only dart-define override\n- docs: prune outdated guides and refresh setup/deploy docs",
+          "downloadURL": "https://github.com/kingleykin/kiln/releases/download/kreader-v1.0.2/KReader.ipa",
+          "size": 14564928,
+          "sha256": "6aee3e939c3cfba2c0db480256247441185251c688eef3e5ff53028fdeebf9c3",
+          "minOSVersion": "15.0"
+        },
+        {
           "version": "1.0.1",
           "buildVersion": "2",
           "date": "2026-12-11T17:21:34Z",
