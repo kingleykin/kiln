@@ -19,6 +19,16 @@
   },
   "versions": [
     {
+      "version": "1.0.10",
+      "buildVersion": "11",
+      "date": "2026-12-13T14:14:28Z",
+      "localizedDescription": "- chore(release): bump version to 1.0.10+11\n- feat(tts): add KorvaTTS voices Quỳnh Như and Gia Bảo\n- fix(tts): never hand on a chunk before the engine finishes writing it",
+      "downloadURL": "https://github.com/kingleykin/kiln/releases/download/kreader-v1.0.10/KReader.ipa",
+      "size": 25457938,
+      "sha256": "816279ca48bfb34459af72796120ca1641b609977d6db2d67e59f7c2c0bcbc89",
+      "minOSVersion": "15.0"
+    },
+    {
       "version": "1.0.8",
       "buildVersion": "9",
       "date": "2026-12-13T08:48:43Z",

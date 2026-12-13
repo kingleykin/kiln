@@ -31,6 +31,16 @@
       },
       "versions": [
         {
+          "version": "1.0.10",
+          "buildVersion": "11",
+          "date": "2026-12-13T14:14:28Z",
+          "localizedDescription": "- chore(release): bump version to 1.0.10+11\n- feat(tts): add KorvaTTS voices Quỳnh Như and Gia Bảo\n- fix(tts): never hand on a chunk before the engine finishes writing it",
+          "downloadURL": "https://github.com/kingleykin/kiln/releases/download/kreader-v1.0.10/KReader.ipa",
+          "size": 25457938,
+          "sha256": "816279ca48bfb34459af72796120ca1641b609977d6db2d67e59f7c2c0bcbc89",
+          "minOSVersion": "15.0"
+        },
+        {
           "version": "1.0.8",
           "buildVersion": "9",
           "date": "2026-12-13T08:48:43Z",
@@ -68,16 +78,6 @@
           "downloadURL": "https://github.com/kingleykin/kiln/releases/download/kreader-v1.0.5/KReader.ipa",
           "size": 14574719,
           "sha256": "9ab643b92da47eeaf6d99dc414be2e95448738e8dd6291f5bb133e73ab4dc84c",
-          "minOSVersion": "15.0"
-        },
-        {
-          "version": "1.0.4",
-          "buildVersion": "5",
-          "date": "2026-12-12T04:01:19Z",
-          "localizedDescription": "- chore(release): bump KReader to 1.0.4+5\n- fix(admin): escape story data in admin pages and inline handlers\n- fix(server): grant admin only from app_metadata, never user_metadata\n- fix(server): trust the Vercel proxy so rate limits are per client\n- fix(import): reject story ids that are not a single folder name",
-          "downloadURL": "https://github.com/kingleykin/kiln/releases/download/kreader-v1.0.4/KReader.ipa",
-          "size": 14574021,
-          "sha256": "813164cd79b706f57c66bdd05e322785c508efcdd4c94e618d5301674505a5ac",
           "minOSVersion": "15.0"
         }
       ]
