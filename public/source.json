@@ -31,6 +31,16 @@
       },
       "versions": [
         {
+          "version": "1.0.6",
+          "buildVersion": "7",
+          "date": "2026-12-13T03:13:19Z",
+          "localizedDescription": "- Đọc truyện: nút \"Chương tiếp theo\" ở cuối chương đã chuyển được chương.\n- Thư viện: tìm theo tên truyện hoặc tác giả, gõ không dấu vẫn ra.\n- Nhập truyện: mở file EPUB, ZIP, TXT từ app khác bằng KReader. Sách TXT tự chia chương theo dòng tiêu đề. EPUB giữ tên chương và phần giới thiệu, nhập lại thì thay bản cũ.\n- Thêm từ Web: có trang khởi đầu với dấu trang và trang gần đây, tìm Google ngay trên thanh địa chỉ, đọc hết danh sách chương dài nhiều trang. Trang lỗi có nút tải lại.\n- Tải chương từ web: chương lỗi được bỏ qua và có thể tải lại, chương đã tải được giữ khi dừng giữa chừng, đoạn văn không bị dính vào nhau.\n- Khám phá: báo rõ khi kho chưa có truyện.\n- App vẫn mở và đọc offline được khi máy chủ dữ liệu gặp sự cố.\n\nLưu ý: bản này chưa đăng nhập và đồng bộ được. Tính năng này sẽ trở lại ở bản sau.",
+          "downloadURL": "https://github.com/kingleykin/kiln/releases/download/kreader-v1.0.6/KReader.ipa",
+          "size": 14662590,
+          "sha256": "c31f00109429ed7bef9965572850780a6c428fdfe3f9278102f561c4ea6b47e7",
+          "minOSVersion": "15.0"
+        },
+        {
           "version": "1.0.5",
           "buildVersion": "6",
           "date": "2026-12-12T06:08:55Z",
