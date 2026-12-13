@@ -31,6 +31,16 @@
       },
       "versions": [
         {
+          "version": "1.0.11",
+          "buildVersion": "12",
+          "date": "2026-12-13T15:47:34Z",
+          "localizedDescription": "KReader 1.0.11",
+          "downloadURL": "https://github.com/kingleykin/kiln/releases/download/kreader-v1.0.11/KReader.ipa",
+          "size": 25461474,
+          "sha256": "3e54dc439c6934aa2676d477e64f94434f5e27a41c5cd298d56632215d235483",
+          "minOSVersion": "15.0"
+        },
+        {
           "version": "1.0.10",
           "buildVersion": "11",
           "date": "2026-12-13T14:14:28Z",
@@ -68,16 +78,6 @@
           "downloadURL": "https://github.com/kingleykin/kiln/releases/download/kreader-v1.0.6/KReader.ipa",
           "size": 14662590,
           "sha256": "c31f00109429ed7bef9965572850780a6c428fdfe3f9278102f561c4ea6b47e7",
-          "minOSVersion": "15.0"
-        },
-        {
-          "version": "1.0.5",
-          "buildVersion": "6",
-          "date": "2026-12-12T06:08:55Z",
-          "localizedDescription": "- Đổi chương nhanh: reader luôn dừng ở chương bấm sau cùng, kể cả khi chương bấm trước tải chậm hơn.\n- Import EPUB: không còn bỏ mất chương có tên chứa \"toc\" hoặc \"contents\" (ví dụ \"Protocol\"); chỉ bỏ trang mục lục.\n- Kiểm tra mã truyện trước khi tải gói truyện.\n- Gỡ model Piper và các file cũ, gọn mã nguồn; thêm kiểm thử.",
-          "downloadURL": "https://github.com/kingleykin/kiln/releases/download/kreader-v1.0.5/KReader.ipa",
-          "size": 14574719,
-          "sha256": "9ab643b92da47eeaf6d99dc414be2e95448738e8dd6291f5bb133e73ab4dc84c",
           "minOSVersion": "15.0"
         }
       ]
