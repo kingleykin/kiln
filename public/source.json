@@ -31,6 +31,16 @@
       },
       "versions": [
         {
+          "version": "1.0.8",
+          "buildVersion": "9",
+          "date": "2026-12-13T08:48:43Z",
+          "localizedDescription": "- Thêm từ Web: truyện nhập từ các trang chặn tải ảnh từ nơi khác, như truyenfull.live, nay có ảnh bìa.\n- Thêm từ Web: truyện nhập từ các nguồn có quy tắc riêng (TruyenFull, Hako, Tàng Thư Viện) nay lưu cả thể loại.\n- Đăng nhập và đồng bộ vẫn tạm dừng trong bản này, đọc truyện offline không bị ảnh hưởng.",
+          "downloadURL": "https://github.com/kingleykin/kiln/releases/download/kreader-v1.0.8/KReader.ipa",
+          "size": 14661260,
+          "sha256": "55ed742645676ed0652c55fb8d712953702937f6e5bc3d66370b98588dfeee00",
+          "minOSVersion": "15.0"
+        },
+        {
           "version": "1.0.7",
           "buildVersion": "8",
           "date": "2026-12-13T07:13:00Z",
@@ -68,16 +78,6 @@
           "downloadURL": "https://github.com/kingleykin/kiln/releases/download/kreader-v1.0.4/KReader.ipa",
           "size": 14574021,
           "sha256": "813164cd79b706f57c66bdd05e322785c508efcdd4c94e618d5301674505a5ac",
-          "minOSVersion": "15.0"
-        },
-        {
-          "version": "1.0.2",
-          "buildVersion": "3",
-          "date": "2026-12-12T02:23:05Z",
-          "localizedDescription": "- Khóa ứng dụng: mã PIN lưu an toàn trong Keychain, PIN cũ tự chuyển sang. Ứng dụng tự khóa lại khi quay lại từ nền.\n- Nhập truyện từ web: không chấp nhận chứng chỉ HTTPS không hợp lệ nữa.\n- Thông báo đẩy: lưu mã thiết bị qua API đồng bộ mới.\n- Bản đầu tiên phát hành tự động qua Kiln.",
-          "downloadURL": "https://github.com/kingleykin/kiln/releases/download/kreader-v1.0.2/KReader.ipa",
-          "size": 14564928,
-          "sha256": "6aee3e939c3cfba2c0db480256247441185251c688eef3e5ff53028fdeebf9c3",
           "minOSVersion": "15.0"
         }
       ]
