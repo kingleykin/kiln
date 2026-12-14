@@ -31,6 +31,16 @@
       },
       "versions": [
         {
+          "version": "1.0.14",
+          "buildVersion": "15",
+          "date": "2026-12-14T02:19:49Z",
+          "localizedDescription": "KReader 1.0.14",
+          "downloadURL": "https://github.com/kingleykin/kiln/releases/download/kreader-v1.0.14/KReader.ipa",
+          "size": 25501970,
+          "sha256": "a620ca8fa80eb8b384787ba296612d612b066254caa52c09570d466dbf0082ec",
+          "minOSVersion": "15.0"
+        },
+        {
           "version": "1.0.13",
           "buildVersion": "14",
           "date": "2026-12-14T01:31:49Z",
@@ -68,16 +78,6 @@
           "downloadURL": "https://github.com/kingleykin/kiln/releases/download/kreader-v1.0.10/KReader.ipa",
           "size": 25457938,
           "sha256": "816279ca48bfb34459af72796120ca1641b609977d6db2d67e59f7c2c0bcbc89",
-          "minOSVersion": "15.0"
-        },
-        {
-          "version": "1.0.8",
-          "buildVersion": "9",
-          "date": "2026-12-13T08:48:43Z",
-          "localizedDescription": "- Thêm từ Web: truyện nhập từ các trang chặn tải ảnh từ nơi khác, như truyenfull.live, nay có ảnh bìa.\n- Thêm từ Web: truyện nhập từ các nguồn có quy tắc riêng (TruyenFull, Hako, Tàng Thư Viện) nay lưu cả thể loại.\n- Đăng nhập và đồng bộ vẫn tạm dừng trong bản này, đọc truyện offline không bị ảnh hưởng.",
-          "downloadURL": "https://github.com/kingleykin/kiln/releases/download/kreader-v1.0.8/KReader.ipa",
-          "size": 14661260,
-          "sha256": "55ed742645676ed0652c55fb8d712953702937f6e5bc3d66370b98588dfeee00",
           "minOSVersion": "15.0"
         }
       ]

@@ -19,6 +19,16 @@
   },
   "versions": [
     {
+      "version": "1.0.14",
+      "buildVersion": "15",
+      "date": "2026-12-14T02:19:49Z",
+      "localizedDescription": "KReader 1.0.14",
+      "downloadURL": "https://github.com/kingleykin/kiln/releases/download/kreader-v1.0.14/KReader.ipa",
+      "size": 25501970,
+      "sha256": "a620ca8fa80eb8b384787ba296612d612b066254caa52c09570d466dbf0082ec",
+      "minOSVersion": "15.0"
+    },
+    {
       "version": "1.0.13",
       "buildVersion": "14",
       "date": "2026-12-14T01:31:49Z",
