@@ -31,6 +31,16 @@
       },
       "versions": [
         {
+          "version": "1.0.13",
+          "buildVersion": "14",
+          "date": "2026-12-14T01:31:49Z",
+          "localizedDescription": "KReader 1.0.13",
+          "downloadURL": "https://github.com/kingleykin/kiln/releases/download/kreader-v1.0.13/KReader.ipa",
+          "size": 25489051,
+          "sha256": "4872bfb3e964d872592b3f16a22c6bfc10b01b7cc3a77dc25b05ea481a91e767",
+          "minOSVersion": "15.0"
+        },
+        {
           "version": "1.0.12",
           "buildVersion": "13",
           "date": "2026-12-13T17:23:13Z",
@@ -68,16 +78,6 @@
           "downloadURL": "https://github.com/kingleykin/kiln/releases/download/kreader-v1.0.8/KReader.ipa",
           "size": 14661260,
           "sha256": "55ed742645676ed0652c55fb8d712953702937f6e5bc3d66370b98588dfeee00",
-          "minOSVersion": "15.0"
-        },
-        {
-          "version": "1.0.7",
-          "buildVersion": "8",
-          "date": "2026-12-13T07:13:00Z",
-          "localizedDescription": "- Thêm từ Web: nút tải truyện nay hiện đúng trên các trang truyện có địa chỉ kết thúc bằng dấu \"/\" và trên các trang chuyển sang truyện mà không tải lại trang. Trước đây ở những trang này nút tải không xuất hiện nên không nhập được truyện.\n- Đăng nhập và đồng bộ vẫn tạm dừng trong bản này, đọc truyện offline không bị ảnh hưởng.",
-          "downloadURL": "https://github.com/kingleykin/kiln/releases/download/kreader-v1.0.7/KReader.ipa",
-          "size": 14657993,
-          "sha256": "771cfff93d841d7be68162e6dbb5bbc4cac699e884d66df7b0ad9c80c329cdd2",
           "minOSVersion": "15.0"
         }
       ]
