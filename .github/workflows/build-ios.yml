@@ -99,12 +99,12 @@ jobs:
         shell: bash
     steps:
       - name: Check out the app
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           fetch-depth: 0
 
       - name: Check out Kiln scripts
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           repository: ${{ inputs.kiln-repository }}
           path: .kiln
@@ -207,7 +207,7 @@ jobs:
           cat "$FILE"
 
       - name: Upload IPA artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: kiln-${{ inputs.app-id }}
           path: |
@@ -251,7 +251,7 @@ jobs:
           fi
 
       - name: Check out Kiln
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           repository: ${{ inputs.kiln-repository }}
           token: ${{ secrets.KILN_TOKEN }}
@@ -259,7 +259,7 @@ jobs:
           fetch-depth: 0
 
       - name: Download IPA artifact
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v7
         with:
           name: kiln-${{ inputs.app-id }}
           path: dist
