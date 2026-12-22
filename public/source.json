@@ -31,6 +31,16 @@
       },
       "versions": [
         {
+          "version": "1.0.17",
+          "buildVersion": "18",
+          "date": "2026-12-22T02:57:44Z",
+          "localizedDescription": "Tách riêng nghe và đọc; màn Nghe gọn hơn; mở app nhanh; đồng bộ im lặng; sửa thống kê xoá truyện",
+          "downloadURL": "https://github.com/kingleykin/kiln/releases/download/kreader-v1.0.17/KReader.ipa",
+          "size": 25518415,
+          "sha256": "d8d3c0defe0a6b8c640483427adad872104a7cb78928ee90e81658306e30691b",
+          "minOSVersion": "15.0"
+        },
+        {
           "version": "1.0.16",
           "buildVersion": "17",
           "date": "2026-12-21T14:41:03Z",
@@ -68,16 +78,6 @@
           "downloadURL": "https://github.com/kingleykin/kiln/releases/download/kreader-v1.0.13/KReader.ipa",
           "size": 25489051,
           "sha256": "4872bfb3e964d872592b3f16a22c6bfc10b01b7cc3a77dc25b05ea481a91e767",
-          "minOSVersion": "15.0"
-        },
-        {
-          "version": "1.0.12",
-          "buildVersion": "13",
-          "date": "2026-12-13T17:23:13Z",
-          "localizedDescription": "KReader 1.0.12",
-          "downloadURL": "https://github.com/kingleykin/kiln/releases/download/kreader-v1.0.12/KReader.ipa",
-          "size": 25484430,
-          "sha256": "c2dc041043a2bcd2404ea5d1ff1e12a3ad0120adf03dec4e0f09b60feae56cf9",
           "minOSVersion": "15.0"
         }
       ]
