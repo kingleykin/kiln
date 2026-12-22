@@ -19,6 +19,16 @@
   },
   "versions": [
     {
+      "version": "1.0.18",
+      "buildVersion": "19",
+      "date": "2026-12-22T03:58:43Z",
+      "localizedDescription": "- Cải thiện: Mở truyện đang nghe thì vào thẳng màn Nghe, tiếng không ngắt\n- Sửa lỗi: Thời gian và thanh tiến độ chạy theo audio thật, kể cả ở màn hình khoá",
+      "downloadURL": "https://github.com/kingleykin/kiln/releases/download/kreader-v1.0.18/KReader.ipa",
+      "size": 25527479,
+      "sha256": "649a070d0beb515b43c57bf36723ba0057438c6677ac4e230c2d24dd1e86b387",
+      "minOSVersion": "15.0"
+    },
+    {
       "version": "1.0.17",
       "buildVersion": "18",
       "date": "2026-12-22T02:57:44Z",
