@@ -12,12 +12,21 @@
   "appPermissions": {
     "entitlements": [],
     "privacy": {
-      "NSFaceIDUsageDescription": "KReader sử dụng Face ID / Touch ID để bảo vệ thư viện truyện của bạn.",
-      "NSSpeechRecognitionUsageDescription": "Ứng dụng sử dụng tính năng chuyển văn bản thành giọng nói để tạo audio cho truyện",
-      "NSUserTrackingUsageDescription": "This identifier will be used to deliver personalized ads to you."
+      "NSFaceIDUsageDescription": "KReader uses Face ID to unlock your library when app lock is on.",
+      "NSUserTrackingUsageDescription": "If you allow it, ads in KReader can be matched to your interests. The app works the same either way."
     }
   },
   "versions": [
+    {
+      "version": "1.0.19",
+      "buildVersion": "20",
+      "date": "2026-12-22T08:56:00Z",
+      "localizedDescription": "- Mới: Lọc truyện theo số chương, tìm được cả khi gõ thiếu dấu hay sai một chữ\n- Mới: Xoá tài khoản ngay trong Cá nhân\n- Cải thiện: Trang đăng nhập mở ngay trong ứng dụng\n- Cải thiện: Khám phá báo rõ khi đang tải hoặc mất mạng\n- Sửa lỗi: Ứng dụng bị văng khi bắt đầu nghe\n- Sửa lỗi: Lọc thể loại dừng ở 20 truyện",
+      "downloadURL": "https://github.com/kingleykin/kiln/releases/download/kreader-v1.0.19/KReader.ipa",
+      "size": 25559185,
+      "sha256": "9e9a7e0117cc9254b2ae7d169b53504add27ec51e1333efb05097f125cbb7958",
+      "minOSVersion": "15.0"
+    },
     {
       "version": "1.0.18",
       "buildVersion": "19",
