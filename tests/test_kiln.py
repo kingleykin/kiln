@@ -7,11 +7,13 @@ import sys
 import tempfile
 import unittest
 import zipfile
-from contextlib import redirect_stderr
+from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 import kiln  # noqa: E402
+
+NOTES = "- Mới: Bản thử"
 
 
 def make_ipa(path: Path, bundle="com.kin.demo", version="1.0.0", build="1", extra=None):
@@ -62,7 +64,7 @@ class KilnTestCase(unittest.TestCase):
     def add(self, version, build, date):
         ipa = make_ipa(self.root / f"demo-{version}.ipa", version=version, build=build)
         url = f"https://github.com/x/kiln/releases/download/demo-v{version}/Demo.ipa"
-        return kiln.add_version("demo", ipa, url, f"notes {version}", date)
+        return kiln.add_version("demo", ipa, url, f"- Mới: Bản {version}", date)
 
 
 class InspectTests(KilnTestCase):
@@ -104,17 +106,17 @@ class AddVersionTests(KilnTestCase):
     def test_bundle_id_change_is_refused(self):
         ipa = make_ipa(self.root / "other.ipa", bundle="com.kin.other")
         with self.assertRaisesRegex(kiln.KilnError, "must never change"):
-            kiln.add_version("demo", ipa, "https://x/y.ipa", "", "2026-12-01")
+            kiln.add_version("demo", ipa, "https://x/y.ipa", NOTES, "2026-12-01")
 
     def test_non_semver_is_refused(self):
         ipa = make_ipa(self.root / "v.ipa", version="1.0")
         with self.assertRaisesRegex(kiln.KilnError, "Major.Minor.Patch"):
-            kiln.add_version("demo", ipa, "https://x/y.ipa", "", "2026-12-01")
+            kiln.add_version("demo", ipa, "https://x/y.ipa", NOTES, "2026-12-01")
 
     def test_http_download_url_is_refused(self):
         ipa = make_ipa(self.root / "h.ipa")
         with self.assertRaisesRegex(kiln.KilnError, "https"):
-            kiln.add_version("demo", ipa, "http://x/y.ipa", "", "2026-12-01")
+            kiln.add_version("demo", ipa, "http://x/y.ipa", NOTES, "2026-12-01")
 
     def test_default_date_is_utc_timestamp_not_in_future(self):
         import datetime as dt
@@ -135,6 +137,59 @@ class AddVersionTests(KilnTestCase):
         self.add("1.0.0", "1", "2026-12-01")
         app = kiln.load_json(kiln.APPS_DIR / "demo.json")
         self.assertEqual(app["appPermissions"]["privacy"], {"NSCameraUsageDescription": "Scan covers"})
+
+
+class NotesTests(KilnTestCase):
+    def problems(self, text):
+        return "\n".join(kiln.check_notes(text))
+
+    def test_good_notes_in_both_languages(self):
+        self.assertEqual(kiln.check_notes(
+            "- Mới: Tách riêng nghe và đọc\n- Mới: Màn Nghe\n- Sửa lỗi: Thống kê chương\n"), [])
+        self.assertEqual(kiln.check_notes("- New: Listen screen\n- Fixed: Chapter count"), [])
+
+    def test_version_name_and_commit_messages_are_refused(self):
+        # What 1.0.11 to 1.0.16 of KReader were published with.
+        self.assertIn("must look like", self.problems("KReader 1.0.15"))
+        self.assertIn("unknown label", self.problems("- fix(audio): bỏ qua đoạn lỗi"))
+        self.assertIn("empty", self.problems(" \n"))
+
+    def test_limits(self):
+        line = "- Mới: " + "a" * 93
+        self.assertEqual(len(line), 100)
+        self.assertEqual(kiln.check_notes(line), [])
+        self.assertIn("101 characters", self.problems(line + "a"))
+        self.assertEqual(len("\n".join([line] * 5)), 504)
+        self.assertIn("504 characters, the limit is 500", self.problems("\n".join([line] * 5)))
+        self.assertIn("7 lines", self.problems("\n".join(["- Mới: a"] * 7)))
+
+    def test_text_that_shows_differently_or_breaks_store_rules(self):
+        self.assertIn("Markdown", self.problems("- Mới: **Màn Nghe**"))
+        self.assertIn("Markdown", self.problems("- Mới: <b>Màn Nghe</b>"))
+        self.assertIn("links", self.problems("- Mới: Màn Nghe (#196)"))
+        self.assertIn("links", self.problems("- Mới: Xem https://example.com"))
+        for name in ("SideStore", "CHPlay", "CH Play", "App Store", "android"):
+            self.assertIn("platform", self.problems(f"- Mới: Có trên {name}"))
+
+    def test_label_order_and_one_language(self):
+        self.assertIn("in this order", self.problems("- Sửa lỗi: a\n- Mới: b"))
+        self.assertIn("one language", self.problems("- Mới: a\n- Fixed: b"))
+
+    def test_add_version_refuses_bad_notes(self):
+        ipa = make_ipa(self.root / "n.ipa")
+        for notes in ("", "Demo 1.0.0", "- feat: a"):
+            with self.assertRaisesRegex(kiln.KilnError, "standard"):
+                kiln.add_version("demo", ipa, "https://x/y.ipa", notes, "2026-12-01")
+        self.assertEqual(kiln.load_json(kiln.APPS_DIR / "demo.json")["versions"], [])
+
+    def test_check_notes_command(self):
+        path = self.root / "1.0.0.txt"
+        path.write_text(NOTES + "\n", encoding="utf-8")
+        with redirect_stdout(io.StringIO()) as out:
+            self.assertEqual(kiln.main(["check-notes", str(path)]), 0)
+        self.assertIn("/500 characters", out.getvalue())
+        with redirect_stderr(io.StringIO()):
+            self.assertEqual(kiln.main(["check-notes", str(self.root / "none.txt")]), 1)
 
 
 class GenerateValidateTests(KilnTestCase):

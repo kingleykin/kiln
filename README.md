@@ -69,28 +69,61 @@ Muốn nhận tin nhắn khi phát hành xong thì thêm `TELEGRAM_BOT_TOKEN` v�
 ## Phát hành một phiên bản
 
 1. Tăng `version` trong app (Flutter: `pubspec.yaml`, ví dụ `1.0.2+3`).
-2. Gắn tag trùng phiên bản, nội dung tag là ghi chú phát hành:
+2. Viết mô tả phát hành vào `release_notes/vi/<phiên bản>.txt` trong thư mục của
+   app, theo [chuẩn bên dưới](#chuẩn-mô-tả-phát-hành), rồi commit cùng phiên bản.
+3. Gắn tag trùng phiên bản:
 
    ```bash
-   git tag -a v1.0.2 -m "Sửa lỗi phát audio nền"
+   git tag -a v1.0.2 -m "MyApp 1.0.2"
    git push origin v1.0.2
    ```
 
-3. Workflow build, chạy test, đóng gói IPA, tạo release `kreader-v1.0.2` trong
-   repo này, sinh lại `source.json`. Pages cập nhật sau khoảng 1 phút.
-4. Mở SideStore, vào My Apps, bấm Update.
+4. Workflow kiểm tra mô tả, build, chạy test, đóng gói IPA, tạo release
+   `myapp-v1.0.2` trong repo này, sinh lại `source.json`. Pages cập nhật sau khoảng
+   1 phút.
+5. Mở SideStore, vào My Apps, bấm Update.
 
-Workflow dừng và không đụng tới source khi: test lỗi, tag khác phiên bản trong
-app, phiên bản đã phát hành, hoặc bundle id khác với `apps/<id>.json`.
+Workflow dừng và không đụng tới source khi: mô tả sai chuẩn, test lỗi, tag khác
+phiên bản trong app, phiên bản đã phát hành, hoặc bundle id khác với
+`apps/<id>.json`.
+
+App chưa có `release_notes/vi/` thì workflow lấy phần nội dung của tag (từ dòng thứ
+ba của lời nhắn tag), cũng phải đúng chuẩn.
+
+## Chuẩn mô tả phát hành
+
+Mỗi phiên bản có một đoạn chữ thuần, dùng nguyên văn cho mọi store: SideStore, App
+Store, Google Play và trang GitHub Release.
+
+```text
+- Mới: Thêm màn Nghe riêng
+- Cải thiện: Mở app nhanh hơn
+- Sửa lỗi: Thống kê giảm theo khi xoá truyện
+```
+
+`kiln.py check-notes <file>` kiểm tra, `add-version` từ chối mô tả sai chuẩn:
+
+- Tối đa 500 ký tự (giới hạn của Google Play, chặt nhất), 6 dòng, mỗi dòng 100 ký tự.
+- Mỗi dòng bắt đầu bằng `- ` và một nhãn, theo thứ tự `Mới`, `Cải thiện`, `Sửa lỗi`,
+  `Lưu ý` (tiếng Anh: `New`, `Improved`, `Fixed`, `Note`). SideStore chỉ hiện ba dòng
+  đầu trong My Apps, nên trong mỗi nhãn, điều quan trọng nhất đứng trước.
+- Không Markdown, HTML, link hay số PR: SideStore vẽ Markdown, store khác hiện nguyên
+  ký hiệu.
+- Không nhắc tên store hay nền tảng: App Store cấm nêu nền tảng và chợ ứng dụng khác
+  (Guideline 2.3.10).
 
 ## Phát hành từ máy (không qua CI)
 
+Dùng một file mô tả cho cả hai lệnh, để GitHub Release và SideStore không lệch nhau:
+
 ```bash
+NOTES=path/to/myapp/release_notes/vi/1.0.0.txt
+python3 scripts/kiln.py check-notes "$NOTES"
 python3 scripts/kiln.py inspect path/to/MyApp.ipa
-gh release create myapp-v1.0.0 path/to/MyApp.ipa --repo kingleykin/kiln --title "MyApp 1.0.0" --notes "..."
+gh release create myapp-v1.0.0 path/to/MyApp.ipa --repo kingleykin/kiln --title "MyApp 1.0.0" --notes-file "$NOTES"
 python3 scripts/kiln.py add-version --app myapp --ipa path/to/MyApp.ipa \
   --download-url https://github.com/kingleykin/kiln/releases/download/myapp-v1.0.0/MyApp.ipa \
-  --notes "..."
+  --notes-file "$NOTES"
 python3 scripts/kiln.py generate
 git commit -am "release: myapp 1.0.0" && git push
 ```

@@ -60,7 +60,7 @@ on:
         type: boolean
         default: true
       release-notes:
-        description: Changelog. Empty means the tag message, then the commits since the previous tag.
+        description: Changelog. Empty means <working-directory>/release_notes/vi/<version>.txt, then the tag message.
         type: string
         default: ""
       kiln-repository:
@@ -109,6 +109,39 @@ jobs:
           repository: ${{ inputs.kiln-repository }}
           path: .kiln
           sparse-checkout: scripts
+
+      # Before the build, so wrong notes stop the run in seconds, not after it.
+      - name: Write release notes
+        env:
+          NOTES: ${{ inputs.release-notes }}
+          APP_DIR: ${{ inputs.working-directory }}
+          PUBLISH: ${{ inputs.publish }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/kiln"
+          FILE="$RUNNER_TEMP/kiln/notes.md"
+          : > "$FILE"
+          if [ "$GITHUB_REF_TYPE" = "tag" ]; then
+            VERSION="${GITHUB_REF_NAME#v}"
+            # actions/checkout stores the pushed tag as a lightweight tag, which
+            # drops its message. Fetch the real (annotated) tag object.
+            git fetch --force --quiet origin "+refs/tags/$GITHUB_REF_NAME:refs/tags/$GITHUB_REF_NAME"
+          else
+            VERSION=$(sed -n 's/^version: *\([0-9.]*\).*/\1/p' "$APP_DIR/pubspec.yaml" 2>/dev/null || true)
+          fi
+          SOURCE="$APP_DIR/release_notes/vi/$VERSION.txt"
+          if [ -n "$NOTES" ]; then
+            printf '%s\n' "$NOTES" > "$FILE"
+          elif [ -f "$SOURCE" ]; then
+            cp "$SOURCE" "$FILE"
+          elif [ "$GITHUB_REF_TYPE" = "tag" ] && [ "$(git cat-file -t "$GITHUB_REF_NAME")" = "tag" ]; then
+            git tag -l --format='%(contents:body)' "$GITHUB_REF_NAME" > "$FILE"
+          fi
+          cat "$FILE"
+          if ! python3 .kiln/scripts/kiln.py check-notes "$FILE"; then
+            MSG="Write the release notes in $SOURCE (see the kiln README)."
+            if [ "$PUBLISH" = "true" ]; then echo "::error::$MSG"; exit 1; fi
+            echo "::warning::$MSG"
+          fi
 
       - name: Set up Flutter
         if: inputs.framework == 'flutter'
@@ -164,7 +197,7 @@ jobs:
       - name: Package IPA
         run: |
           OUT="$RUNNER_TEMP/kiln"
-          rm -rf "$OUT" && mkdir -p "$OUT/Payload"
+          rm -rf "$OUT/Payload" && mkdir -p "$OUT/Payload"
           cp -R "$APP_PATH" "$OUT/Payload/"
           (cd "$OUT" && zip -qry "${{ inputs.app-name }}.ipa" Payload && rm -rf Payload)
           echo "IPA=$OUT/${{ inputs.app-name }}.ipa" >> "$GITHUB_ENV"
@@ -182,29 +215,6 @@ jobs:
             echo "::error::Tag $GITHUB_REF_NAME does not match app version $VERSION. Tag v$VERSION instead."
             exit 1
           fi
-
-      - name: Write release notes
-        env:
-          NOTES: ${{ inputs.release-notes }}
-        run: |
-          FILE="$RUNNER_TEMP/kiln/notes.md"
-          if [ "$GITHUB_REF_TYPE" = "tag" ]; then
-            # actions/checkout stores the pushed tag as a lightweight tag, which
-            # drops its message. Fetch the real (annotated) tag object.
-            git fetch --force --quiet origin "+refs/tags/$GITHUB_REF_NAME:refs/tags/$GITHUB_REF_NAME"
-          fi
-          if [ -n "$NOTES" ]; then
-            printf '%s\n' "$NOTES" > "$FILE"
-          elif [ "$GITHUB_REF_TYPE" = "tag" ] && [ "$(git cat-file -t "$GITHUB_REF_NAME")" = "tag" ]; then
-            git tag -l --format='%(contents:body)' "$GITHUB_REF_NAME" > "$FILE"
-            [ -s "$FILE" ] || git tag -l --format='%(contents:subject)' "$GITHUB_REF_NAME" > "$FILE"
-          fi
-          if [ ! -s "$FILE" ]; then
-            PREV=$(git describe --tags --abbrev=0 HEAD^ 2>/dev/null || true)
-            RANGE=${PREV:+$PREV..HEAD}
-            git log --no-merges --format='- %s' ${RANGE:--10} > "$FILE"
-          fi
-          cat "$FILE"
 
       - name: Upload IPA artifact
         uses: actions/upload-artifact@v6
