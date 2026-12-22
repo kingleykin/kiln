@@ -6,6 +6,7 @@ an ubuntu runner and a macos runner.
 
 Commands:
   inspect      Read bundle id, versions, size, sha256 and permissions from an IPA.
+  check-notes  Check release notes against the shared store standard.
   add-version  Put a new version of an app at the top of apps/<id>.json.
   generate     Write public/source.json from source.config.json and apps/*.json.
   validate     Check public/source.json and that it matches a fresh generate.
@@ -45,6 +46,25 @@ APP_PLIST_RE = re.compile(r"^Payload/[^/]+\.app/Info\.plist$")
 SEMVER_RE = re.compile(r"^\d+\.\d+\.\d+$")
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2})?(Z|[+-]\d{2}:\d{2}))?$")
 HEX_RE = re.compile(r"^#?[0-9A-Fa-f]{6}$")
+
+# Release notes standard: one plain text that every store shows the same way.
+# 500 is Google Play's limit per language, the tightest of the stores (the App
+# Store allows 4000). SideStore renders Markdown and shows 3 lines before
+# "More", the other stores show plain text, so only "- " bullets are allowed.
+NOTES_MAX_CHARS = 500
+NOTES_MAX_LINES = 6
+NOTES_MAX_LINE_CHARS = 100
+NOTES_LABELS = {  # in the order they must appear
+    "vi": ("Mới", "Cải thiện", "Sửa lỗi", "Lưu ý"),
+    "en": ("New", "Improved", "Fixed", "Note"),
+}
+NOTES_LINE_RE = re.compile(r"^- ([^:]+): (\S.*)$")
+# App Review Guideline 2.3.10 refuses names of other platforms and stores.
+NOTES_PLATFORM_RE = re.compile(
+    r"\b(SideStore|AltStore|Kiln|App ?Store|TestFlight|Google Play|Play Store|CH ?Play"
+    r"|Android|iOS|iPhone|iPad)\b", re.IGNORECASE)
+NOTES_MARKUP_RE = re.compile(r"[*_`]|\]\(|</?[A-Za-z][^>]*>")
+NOTES_REFERENCE_RE = re.compile(r"https?://|#\d+")
 
 
 class KilnError(Exception):
@@ -175,6 +195,55 @@ def inspect_ipa(path: Path) -> dict:
     }
 
 
+# ---------------------------------------------------------------- check-notes
+
+def check_notes(text: str) -> list[str]:
+    """Problems that keep release notes from reading the same in every store."""
+    notes = text.strip()
+    if not notes:
+        return ["release notes are empty"]
+    problems = []
+    if len(notes) > NOTES_MAX_CHARS:
+        problems.append(f"{len(notes)} characters, the limit is {NOTES_MAX_CHARS}")
+    lines = notes.splitlines()
+    if len(lines) > NOTES_MAX_LINES:
+        problems.append(f"{len(lines)} lines, the limit is {NOTES_MAX_LINES}")
+
+    labels: list[str] = []
+    for number, line in enumerate(lines, 1):
+        match = NOTES_LINE_RE.match(line)
+        if match:
+            labels.append(match.group(1))
+        else:
+            problems.append(f"line {number}: must look like '- {NOTES_LABELS['vi'][0]}: ...'")
+        if len(line) > NOTES_MAX_LINE_CHARS:
+            problems.append(
+                f"line {number}: {len(line)} characters, the limit is {NOTES_MAX_LINE_CHARS}")
+        if NOTES_MARKUP_RE.search(line):
+            problems.append(f"line {number}: no Markdown or HTML, some stores show it as typed")
+        if NOTES_REFERENCE_RE.search(line):
+            problems.append(f"line {number}: no links or issue numbers")
+        platform = NOTES_PLATFORM_RE.search(line)
+        if platform:
+            problems.append(f"line {number}: no platform or store names ({platform.group(0)})")
+
+    order = next((o for o in NOTES_LABELS.values() if labels and labels[0] in o), None)
+    unknown = sorted(set(labels) - set(order or ()))
+    if unknown:
+        allowed = " or ".join(", ".join(o) for o in NOTES_LABELS.values())
+        problems.append(f"unknown label {', '.join(unknown)}: use {allowed}, one language per file")
+    elif order and labels != sorted(labels, key=order.index):
+        problems.append(f"labels must be in this order: {', '.join(order)}")
+    return problems
+
+
+def require_notes(text: str) -> str:
+    problems = check_notes(text)
+    if problems:
+        raise KilnError("Release notes do not follow the standard:\n  " + "\n  ".join(problems))
+    return text.strip()
+
+
 # ---------------------------------------------------------------- add-version
 
 def app_path(app_id: str) -> Path:
@@ -207,6 +276,7 @@ def add_version(app_id: str, ipa_path: Path, download_url: str, notes: str,
             )
     if not download_url.startswith("https://"):
         raise KilnError("downloadURL must use https")
+    notes = require_notes(notes)
     date = date or utc_now()
     try:
         when = parse_date(date)
@@ -221,7 +291,7 @@ def add_version(app_id: str, ipa_path: Path, download_url: str, notes: str,
         "version": meta["version"],
         "buildVersion": meta["buildVersion"],
         "date": date,
-        "localizedDescription": notes.strip() or f"{app['name']} {meta['version']}",
+        "localizedDescription": notes,
         "downloadURL": download_url,
         "size": meta["size"],
         "sha256": meta["sha256"],
@@ -352,6 +422,15 @@ def cmd_inspect(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_check_notes(args: argparse.Namespace) -> int:
+    path = Path(args.file)
+    if not path.is_file():
+        raise KilnError(f"Release notes not found: {path}")
+    notes = require_notes(path.read_text(encoding="utf-8"))
+    print(f"{path}: {len(notes)}/{NOTES_MAX_CHARS} characters, OK")
+    return 0
+
+
 def cmd_add_version(args: argparse.Namespace) -> int:
     notes = args.notes or ""
     if args.notes_file:
@@ -395,6 +474,10 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("inspect", help="print what an IPA contains")
     p.add_argument("ipa")
     p.set_defaults(func=cmd_inspect)
+
+    p = sub.add_parser("check-notes", help="check a release notes file")
+    p.add_argument("file")
+    p.set_defaults(func=cmd_check_notes)
 
     p = sub.add_parser("add-version", help="add a released IPA to apps/<id>.json")
     p.add_argument("--app", required=True)
