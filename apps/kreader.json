@@ -18,6 +18,16 @@
   },
   "versions": [
     {
+      "version": "1.0.20",
+      "buildVersion": "21",
+      "date": "2026-12-23T06:42:05Z",
+      "localizedDescription": "- Mới: Giao diện mới cho toàn bộ ứng dụng\n- Mới: Bình luận, trả lời bình luận và chấm điểm truyện\n- Mới: Tìm chữ trong truyện, tìm chương theo tên\n- Mới: Thư viện báo số chương mới, bấm vào để tải phần còn thiếu\n- Cải thiện: Giọng đọc không ngắt giữa câu, hẹn giờ tắt được khi hết chương\n- Sửa lỗi: Thời gian phát nhảy tới nhảy lui, mở lại ứng dụng thì mất chỗ đang nghe",
+      "downloadURL": "https://github.com/kingleykin/kiln/releases/download/kreader-v1.0.20/KReader.ipa",
+      "size": 25043297,
+      "sha256": "c9728103a9f51b2fbd4c19c13ad052a8593a2ba5a016d479f7cc7e41c77be717",
+      "minOSVersion": "15.0"
+    },
+    {
       "version": "1.0.19",
       "buildVersion": "20",
       "date": "2026-12-22T08:56:00Z",

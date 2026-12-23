@@ -30,6 +30,16 @@
       },
       "versions": [
         {
+          "version": "1.0.20",
+          "buildVersion": "21",
+          "date": "2026-12-23T06:42:05Z",
+          "localizedDescription": "- Mới: Giao diện mới cho toàn bộ ứng dụng\n- Mới: Bình luận, trả lời bình luận và chấm điểm truyện\n- Mới: Tìm chữ trong truyện, tìm chương theo tên\n- Mới: Thư viện báo số chương mới, bấm vào để tải phần còn thiếu\n- Cải thiện: Giọng đọc không ngắt giữa câu, hẹn giờ tắt được khi hết chương\n- Sửa lỗi: Thời gian phát nhảy tới nhảy lui, mở lại ứng dụng thì mất chỗ đang nghe",
+          "downloadURL": "https://github.com/kingleykin/kiln/releases/download/kreader-v1.0.20/KReader.ipa",
+          "size": 25043297,
+          "sha256": "c9728103a9f51b2fbd4c19c13ad052a8593a2ba5a016d479f7cc7e41c77be717",
+          "minOSVersion": "15.0"
+        },
+        {
           "version": "1.0.19",
           "buildVersion": "20",
           "date": "2026-12-22T08:56:00Z",
@@ -67,16 +77,6 @@
           "downloadURL": "https://github.com/kingleykin/kiln/releases/download/kreader-v1.0.16/KReader.ipa",
           "size": 25535699,
           "sha256": "6921dfa3e947e566702a5baecf108999a7488b7eb101eb29ad83bd2a4be02e5e",
-          "minOSVersion": "15.0"
-        },
-        {
-          "version": "1.0.15",
-          "buildVersion": "16",
-          "date": "2026-12-18T04:00:28Z",
-          "localizedDescription": "KReader 1.0.15",
-          "downloadURL": "https://github.com/kingleykin/kiln/releases/download/kreader-v1.0.15/KReader.ipa",
-          "size": 25520324,
-          "sha256": "0a39e52d62714db343ea6e6424b5762775297473cbf571ff17f49859b21fabb5",
           "minOSVersion": "15.0"
         }
       ]
