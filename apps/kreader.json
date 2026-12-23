@@ -18,6 +18,16 @@
   },
   "versions": [
     {
+      "version": "1.0.21",
+      "buildVersion": "22",
+      "date": "2026-12-23T07:15:10Z",
+      "localizedDescription": "- Sửa lỗi: Bấm thông báo mà màn đang mở vẫn che nơi cần tới",
+      "downloadURL": "https://github.com/kingleykin/kiln/releases/download/kreader-v1.0.21/KReader.ipa",
+      "size": 25042780,
+      "sha256": "3b6807117d1b0aefa22edf1b635f7af85f104e89481a3bc6e0790eaa14e21344",
+      "minOSVersion": "15.0"
+    },
+    {
       "version": "1.0.20",
       "buildVersion": "21",
       "date": "2026-12-23T06:42:05Z",
