@@ -18,6 +18,16 @@
   },
   "versions": [
     {
+      "version": "1.0.23",
+      "buildVersion": "24",
+      "date": "2026-12-26T14:54:14Z",
+      "localizedDescription": "- Mới: Khám phá chia hai nhóm Tiểu thuyết và Sách khác, mỗi nhóm có kệ và tìm kiếm riêng\n- Cải thiện: Gợi ý ở trang chi tiết cùng nhóm với truyện đang xem\n- Sửa lỗi: Kéo tải lại ở Khám phá không còn làm banner bị cắt đôi\n- Sửa lỗi: Chữ trong bảng chọn thể loại và bảng sắp xếp không còn bị gạch chân vàng\n- Lưu ý: Đăng nhập bằng email và mật khẩu, nút Google tạm chưa dùng được",
+      "downloadURL": "https://github.com/kingleykin/kiln/releases/download/kreader-v1.0.23/KReader.ipa",
+      "size": 25052058,
+      "sha256": "7cb1b166c20083a418bb946f53c20bde5986bf7d8708d488d3b7394880c2cd23",
+      "minOSVersion": "15.0"
+    },
+    {
       "version": "1.0.22",
       "buildVersion": "23",
       "date": "2026-12-26T10:33:51Z",
