@@ -18,6 +18,16 @@
   },
   "versions": [
     {
+      "version": "1.0.22",
+      "buildVersion": "23",
+      "date": "2026-12-26T10:33:51Z",
+      "localizedDescription": "- Cải thiện: Tủ truyện xếp theo lần đọc hoặc lần thêm gần nhất\n- Sửa lỗi: Kho truyện mở và tải lại được\n- Lưu ý: Cần đăng nhập lại bằng email và mật khẩu, nút Google tạm chưa dùng được",
+      "downloadURL": "https://github.com/kingleykin/kiln/releases/download/kreader-v1.0.22/KReader.ipa",
+      "size": 25043136,
+      "sha256": "d2aa78fd4075c9abd8fde0d1911de9ce42c38a698fab7682ee37e914c3bf1349",
+      "minOSVersion": "15.0"
+    },
+    {
       "version": "1.0.21",
       "buildVersion": "22",
       "date": "2026-12-23T07:15:10Z",
